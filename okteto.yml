@@ -1,0 +1,40 @@
+
+
+build: 
+  result: 
+    context: result
+    dockerfile: Dockerfile
+  vote: 
+    context: vote
+    dockerfile: Dockerfile
+  worker: 
+    context: worker
+    dockerfile: Dockerfile
+
+
+deploy: 
+  - helm upgrade --install infrastructure infrastructure/
+  - helm upgrade --install vote vote/chart --set image=${OKTETO_BUILD_VOTE_IMAGE}
+  - helm upgrade --install result result/chart --set image=${OKTETO_BUILD_RESULT_IMAGE}
+  - helm upgrade --install worker worker/chart --set image=${OKTETO_BUILD_WORKER_IMAGE}
+
+
+dev: 
+  result: 
+    command: nodemon server.js
+    sync: 
+      - ./result:/app
+
+test: 
+  result: 
+    image: node:18
+    context: result
+    commands:
+      - npm install
+      - npm test
+  result-e2e:
+    image: node:18
+    context: result
+    commands:
+      - npm install
+      - node e2e-test.js
