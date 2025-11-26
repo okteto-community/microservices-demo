@@ -1,0 +1,39 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Debug Vote Service (Okteto)",
+      "request": "attach",
+      "hostName": "localhost",
+      "port": 5005,
+      "projectName": "vote"
+    },
+    {
+      "type": "go",
+      "name": "Debug Worker Service (Okteto)",
+      "request": "attach",
+      "mode": "remote",
+      "remotePath": "/app",
+      "port": 2345,
+      "host": "localhost",
+      "showLog": true
+    },
+    {
+      "type": "node",
+      "name": "Debug Result Service (Okteto)",
+      "request": "attach",
+      "port": 9229,
+      "address": "localhost",
+      "localRoot": "${workspaceFolder}/result",
+      "remoteRoot": "/app",
+      "sourceMaps": true,
+      "restart": true,
+      "protocol": "inspector",
+      "skipFiles": [
+        "<node_internals>/**"
+      ],
+      "trace": true
+    }
+  ]
+}

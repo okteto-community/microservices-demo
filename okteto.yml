@@ -1,0 +1,52 @@
+
+
+build: 
+  result: 
+    context: result
+    dockerfile: Dockerfile
+  vote:
+    context: vote
+    dockerfile: Dockerfile
+  worker: 
+    context: worker
+    dockerfile: Dockerfile
+
+
+deploy: 
+  - helm upgrade --install infrastructure infrastructure/
+  - helm upgrade --install vote vote/chart --set image=${OKTETO_BUILD_VOTE_IMAGE}
+  - helm upgrade --install result result/chart --set image=${OKTETO_BUILD_RESULT_IMAGE}
+  - helm upgrade --install worker worker/chart --set image=${OKTETO_BUILD_WORKER_IMAGE}
+
+
+dev: 
+  result: 
+    # command: nodemon server.js
+    command: nodemon --inspect=0.0.0.0:9229 server.js
+    sync: 
+      - ./result:/app
+    forward:
+      - 9229:9229
+
+  vote:
+    command: mvn spring-boot:run
+    sync:
+      - ./vote:/app
+    forward:
+    - 5005:5005
+    persistentVolume:
+      enabled: false
+
+test:
+  result:
+    image: node:18
+    context: result
+    commands:
+      - npm install
+      - npm test
+  result-e2e:
+    image: node:18
+    context: result
+    commands:
+      - npm install
+      - node e2e-test.js
