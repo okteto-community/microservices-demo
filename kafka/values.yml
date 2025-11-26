@@ -1,0 +1,13 @@
+controller:
+  replicaCount: 1
+
+zookeeper:
+  persistence:
+    size: 1Gi
+
+persistence:
+  size: 1Gi
+
+listeners:
+  client:
+    protocol: PLAINTEXT
